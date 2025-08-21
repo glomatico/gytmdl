@@ -85,7 +85,6 @@ class Downloader:
             "noprogress": self.silent,
             "allowed_extractors": ["youtube", "youtube:tab"],
             "extractor_args": {"youtube": extractor_args},
-            "format": "bestaudio[ext=m4a]",
             "audio-format": "m4a",
         }
         if self.cookies_path is not None:
