@@ -69,25 +69,37 @@ class Downloader:
     def _set_ytmusic_instance(self):
         self.ytmusic = YTMusic()
 
+
     def _set_ytdlp_options(self):
-        extractor_args = {}
-        if self.itag in PREMIUM_FORMATS or self.cookies_path is not None:
-            extractor_args["player_client"] = ["web_music"]
-            if self.po_token is None:
-                extractor_args["formats"] = ["missing_pot"]
-            else:
-                extractor_args["po_token"] = [self.po_token]
-        else:
-            extractor_args["player_client"] = ["tv"]
+        """
+        Configura yt-dlp para que use el cliente web_music cuando se proporcionen
+        cookies o PO Token, simulando el comportamiento de YouTube Music en navegador.
+        """
         self.ytdlp_options = {
             "quiet": True,
             "no_warnings": True,
             "noprogress": self.silent,
             "allowed_extractors": ["youtube", "youtube:tab"],
-            "extractor_args": {"youtube": extractor_args},
         }
+        
+        # Configurar extractor_args para usar web_music si hay cookies o PO Token
+        if self.cookies_path is not None or self.po_token is not None:
+            self.ytdlp_options["extractor_args"] = {
+                "youtube": {
+                    "player_client": ["web_music"],  # Forzar uso de web_music
+                }
+            }
+            
+            # Añadir PO Token si esta disponible - Formato correcto: web_music.gvs+TOKEN
+            if self.po_token is not None:
+                self.ytdlp_options["extractor_args"]["youtube"]["po_token"] = [
+                    f"web_music.gvs+{self.po_token}"
+                ]
+        
+        # Añadir cookies si estan disponibles
         if self.cookies_path is not None:
             self.ytdlp_options["cookiefile"] = str(self.cookies_path)
+
 
     def _set_exclude_tags(self):
         self.exclude_tags = (
