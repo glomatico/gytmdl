@@ -22,7 +22,7 @@ A command-line app for downloading YouTube Music songs with tags from YouTube Mu
     irm "https://deno.land/install.ps1" | iex
     ```
 
-* **cookies file** of your YouTube Music browser session in Netscape format (requires an active subscription).
+* **cookies file** of your YouTube Music browser session in Netscape format.
   * **Firefox**: Use the [Export Cookies](https://addons.mozilla.org/addon/export-cookies-txt) extension.
   * **Chromium-based Browsers**: Use the [Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc?utm_source=item-share-cb) extension.
   * With cookies, you can download **age-restricted content**, **private playlists**, and songs in **premium formats** if you have an active Premium subscription. You'll have to set the cookies file path using the command line arguments or the config file (see [Configuration](#configuration)).
