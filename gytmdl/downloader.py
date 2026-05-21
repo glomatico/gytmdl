@@ -33,9 +33,9 @@ class Downloader:
         itag: str = "140",
         download_mode: DownloadMode = DownloadMode.YTDLP,
         po_token: str = None,
-        cover_size: int = 16383,
-        cover_format: CoverFormat = CoverFormat.PNG,
-        cover_quality: int = 100,
+        cover_size: int = "16383",
+        cover_format: CoverFormat = CoverFormat.JPG,
+        cover_quality: int = 94,
         template_folder: str = "{album_artist}/{album}",
         template_file: str = "{track:02d} {title}",
         template_date: str = "%Y-%m-%dT%H:%M:%SZ",
@@ -339,9 +339,6 @@ class Downloader:
         tags_for_filename.setdefault('track', 0)
         tags_for_filename.setdefault('title', 'Unknown Title')
         tags_for_filename.setdefault('artist', 'Unknown Artist')
-    
-    # DEBUG opcional (Only For Test)
-        print(f"DEBUG - track para nombre: {tags_for_filename.get('track')} (tipo: {type(tags_for_filename.get('track'))})")
     
     # Dividir plantillas
         final_path_folder = self.template_folder.split("/")
