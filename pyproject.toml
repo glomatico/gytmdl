@@ -11,6 +11,7 @@ dependencies = [
     "pillow",
     "yt-dlp",
     "ytmusicapi",
+    "yt_dlp_ejs",
 ]
 readme = "README.md"
 dynamic = ["version"]

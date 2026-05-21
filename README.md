@@ -16,10 +16,15 @@ A command-line app for downloading YouTube Music songs with tags from YouTube Mu
 * **Python 3.10 or higher** installed on your system.
 * **FFmpeg** on your system PATH.
   * **Windows**: Download from [AnimMouse's FFmpeg Builds](https://github.com/AnimMouse/ffmpeg-stable-autobuild/releases).
-  * **Linux**: Download from [John Van Sickle's FFmpeg Builds](https://johnvansickle.com/ffmpeg/).
-* (Optional) The **cookies file** of your YouTube Music browser session in Netscape format (requires an active subscription).
+* **Deno** installed in your system:
+  * **Windows**: Copy and execute in terminal of PowerShell this command.
+    ```bash
+    irm "https://deno.land/install.ps1" | iex
+    ```
+
+* **cookies file** of your YouTube Music browser session in Netscape format.
   * **Firefox**: Use the [Export Cookies](https://addons.mozilla.org/addon/export-cookies-txt) extension.
-  * **Chromium-based Browsers**: Use the [Open Cookies.txt](https://chromewebstore.google.com/detail/open-cookiestxt/gdocmgbfkjnnpapoeobnolbbkoibbcif) extension.
+  * **Chromium-based Browsers**: Use the [Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/cclelndahbckbenkjhflpdbgdldlbecc?utm_source=item-share-cb) extension.
   * With cookies, you can download **age-restricted content**, **private playlists**, and songs in **premium formats** if you have an active Premium subscription. You'll have to set the cookies file path using the command line arguments or the config file (see [Configuration](#configuration)).
   * **YouTube cookies can expire very quickly**. As a workaround, export your cookies in an incognito/anonymous window so they don't expire as quickly.
   * **You may need to provide a PO token** by using the command line arguments or the config file if you encounter issues when downloading with cookies. To get a PO token, you can follow yt-dlp's instructions [here](https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide).
