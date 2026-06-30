@@ -335,7 +335,7 @@ class Downloader:
             "format": self.itag,
             "outtmpl": str(temp_path),
             "extractor_args": {"youtube": {"player_client": ["android_vr"]}},
-            "js_runtimes": {"deno": {"path": "/data/data/com.termux/files/usr/bin/deno"}},
+            "js_runtimes": {"deno": {"path": shutil.which("deno")}},
             "remote_components": {"ejs:npm"}
         }
         with YoutubeDL(opts) as ydl:
