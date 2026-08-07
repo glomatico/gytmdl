@@ -77,8 +77,17 @@ class Downloader:
                 extractor_args["formats"] = ["missing_pot"]
             else:
                 extractor_args["po_token"] = [f"web_music.gvs+{self.po_token}"]
-        else:
+        elif self.po_token is not None:
             extractor_args["player_client"] = ["web_music"]
+            extractor_args["po_token"] = [f"web_music.gvs+{self.po_token}"]
+        else:
+            # No PO token and not a premium itag/cookies case: web_music
+            # metadata lookups get blocked by the bot check without a PO
+            # token. This call is only used to resolve URL type (single
+            # track / playlist / album redirect) - it doesn't feed tag
+            # data (that comes from ytmusicapi) - so android_vr, which
+            # doesn't require a PO token, is a safe substitute here.
+            extractor_args["player_client"] = ["android_vr"]
         self.ytdlp_options = {
             "quiet": True,
             "no_warnings": True,
@@ -334,7 +343,7 @@ class Downloader:
             "fixup": "never",
             "format": self.itag,
             "outtmpl": str(temp_path),
-            "extractor_args": {"youtube": {"player_client": ["android_vr"]}},
+            "extractor_args": {"youtube": {"player_client": ["android_vr", "android", "ios", "tv"]}},
             "js_runtimes": {"deno": {"path": shutil.which("deno")}},
             "remote_components": {"ejs:npm"}
         }
