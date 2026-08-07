@@ -76,15 +76,24 @@ class Downloader:
             if self.po_token is None:
                 extractor_args["formats"] = ["missing_pot"]
             else:
-                extractor_args["po_token"] = [self.po_token]
+                extractor_args["po_token"] = [f"web_music.gvs+{self.po_token}"]
+        elif self.po_token is not None:
+            extractor_args["player_client"] = ["web_music"]
+            extractor_args["po_token"] = [f"web_music.gvs+{self.po_token}"]
         else:
-            extractor_args["player_client"] = ["tv"]
+            # No PO token and not a premium itag/cookies case: web_music
+            # metadata lookups get blocked by the bot check without a PO
+            # token. This call is only used to resolve URL type (single
+            # track / playlist / album redirect) - it doesn't feed tag
+            # data (that comes from ytmusicapi) - so android_vr, which
+            # doesn't require a PO token, is a safe substitute here.
+            extractor_args["player_client"] = ["android_vr"]
         self.ytdlp_options = {
             "quiet": True,
             "no_warnings": True,
             "noprogress": self.silent,
             "allowed_extractors": ["youtube", "youtube:tab"],
-            "extractor_args": {"youtube": extractor_args},
+            "extractor_args": {"youtube": extractor_args}
         }
         if self.cookies_path is not None:
             self.ytdlp_options["cookiefile"] = str(self.cookies_path)
@@ -253,25 +262,30 @@ class Downloader:
         return lrc_timestamp.strftime("%M:%S.%f")[:-4]
 
     def get_synced_lyrics(self, ytmusic_watch_playlist: dict) -> str:
-        lyrics_ytmusic = self.ytmusic.get_lyrics(
-            ytmusic_watch_playlist["lyrics"],
-            True,
-        )
-        if (
-            lyrics_ytmusic is not None
-            and lyrics_ytmusic.get("lyrics")
-            and lyrics_ytmusic.get("hasTimestamps")
-        ):
+        lyrics_id = ytmusic_watch_playlist.get("lyrics")
+        if not lyrics_id:
+            return None
+    
+        lyrics_ytmusic = self.ytmusic.get_lyrics(lyrics_id, timestamps=True)
+        if not lyrics_ytmusic or not lyrics_ytmusic.get("lyrics"):
+            return None
+    
+        if lyrics_ytmusic["hasTimestamps"] == True:
+            valid_lines = [i for i in lyrics_ytmusic["lyrics"] if i is not None]
+            if not valid_lines:
+                return None
+                
             return (
                 "\n".join(
                     [
                         f"[{self.get_lyrics_synced_timestamp_lrc(i.start_time)}]{i.text}"
-                        for i in lyrics_ytmusic["lyrics"]
+                        for i in valid_lines
                     ]
                 )
                 + "\n"
             )
-        return None
+        else:
+            return str(lyrics_ytmusic["lyrics"]) + "\n"
 
     def get_synced_lyrics_path(self, final_path: Path) -> Path:
         return final_path.with_suffix(".lrc")
@@ -317,22 +331,24 @@ class Downloader:
         return self.output_path.joinpath(*final_path_folder).joinpath(*final_path_file)
 
     def download(self, video_id: str, temp_path: Path):
-        with YoutubeDL(
-            {
-                **self.ytdlp_options,
-                "external_downloader": (
+        opts = {
+            **self.ytdlp_options,
+            "external_downloader": (
                     {
                         "default": self.aria2c_path,
                     }
                     if self.download_mode == DownloadMode.ARIA2C
                     else None
                 ),
-                "fixup": "never",
-                "format": self.itag,
-                "outtmpl": str(temp_path),
-            }
-        ) as ydl:
-            ydl.download("https://music.youtube.com/watch?v=" + video_id)
+            "fixup": "never",
+            "format": self.itag,
+            "outtmpl": str(temp_path),
+            "extractor_args": {"youtube": {"player_client": ["android_vr", "android", "ios", "tv"]}},
+            "js_runtimes": {"deno": {"path": shutil.which("deno")}},
+            "remote_components": {"ejs:npm"}
+        }
+        with YoutubeDL(opts) as ydl:
+            ydl.download([f"https://music.youtube.com/watch?v={video_id}"])
 
     def remux(self, temp_path: Path, remuxed_path: Path):
         command = [
