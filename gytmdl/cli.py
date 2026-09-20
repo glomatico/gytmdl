@@ -75,17 +75,20 @@ def load_config_file(
     "--save-cover",
     "-s",
     is_flag=True,
+    default=False,
     help="Save cover as a separate file.",
 )
 @click.option(
     "--overwrite",
     is_flag=True,
+    default=False,
     help="Overwrite existing files.",
 )
 @click.option(
     "--read-urls-as-txt",
     "-r",
     is_flag=True,
+    default=False,
     help="Interpret URLs as paths to text files containing URLs separated by newlines.",
 )
 @click.option(
@@ -103,6 +106,7 @@ def load_config_file(
 @click.option(
     "--no-exceptions",
     is_flag=True,
+    default=False,
     help="Don't print exceptions.",
 )
 # Downloader specific options
@@ -203,11 +207,13 @@ def load_config_file(
 @click.option(
     "--no-synced-lyrics",
     is_flag=True,
+    default=False,
     help="Don't save synced lyrics.",
 )
 @click.option(
     "--synced-lyrics-only",
     is_flag=True,
+    default=False,
     help="Skip track download and only save synced lyrics.",
 )
 @click.option(
@@ -221,6 +227,7 @@ def load_config_file(
     "--no-config-file",
     "-n",
     is_flag=True,
+    default=False,
     callback=load_config_file,
     help="Don't load the config file.",
 )
